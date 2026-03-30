@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oliver's Photography</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f2f2f2; color:#333; }
+    header { background:#222; color:#fff; padding:20px; text-align:center; }
+    header h1 { margin:0; font-size:2rem; }
+    nav { display:flex; justify-content:center; background:#444; }
+    nav a { color:white; text-decoration:none; padding:15px 20px; display:block; }
+    nav a:hover { background:#555; }
+    section { max-width:900px; margin:30px auto; padding:20px; background:#fff; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+    h2 { text-align:center; margin-bottom:20px; }
+    .services { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:15px; }
+    .service-card { background:#e7e7e7; padding:15px; border-radius:8px; text-align:center; }
+    .service-card h3 { margin-top:0; }
+    form { display:flex; flex-direction:column; gap:15px; }
+    input, select, textarea, button { padding:10px; border-radius:5px; border:1px solid #ccc; font-size:1rem; }
+    button { background:#222; color:#fff; cursor:pointer; transition:0.2s; }
+    button:hover { background:#444; }
+    footer { text-align:center; padding:15px; background:#222; color:#fff; margin-top:30px; }
+    .confirmation { background:#d4edda; color:#155724; padding:10px; border-radius:5px; text-align:center; display:none; margin-top:10px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Oliver's Photography</h1>
+  </header>
+
+  <nav>
+    <a href="#services">Services</a>
+    <a href="#booking">Book a Shoot</a>
+  </nav>
+
+  <section id="services">
+    <h2>Our Photography Services</h2>
+    <div class="services">
+      <div class="service-card"><h3>Family Photos</h3><p>Capture precious moments with your loved ones.</p><p>Price: $25</p></div>
+      <div class="service-card"><h3>Prom Photos</h3><p>Make your prom memories unforgettable. (30 minutes)</p><p>Price: $25</p></div>
+      <div class="service-card"><h3>Graduation Photos</h3><p>Celebrate your big achievement. (40 minutes)</p><p>Price: $25</p></div>
+      <div class="service-card"><h3>Family Events</h3><p>Birthdays, reunions, and more.</p><p>Price: $30</p></div>
+      <div class="service-card"><h3>Parties</h3><p>Document the fun at any gathering.</p><p>Price: $30</p></div>
+      <div class="service-card"><h3>Work Events</h3><p>Professional photos for team events.</p><p>Price: $30</p></div>
+      <div class="service-card"><h3>Real Estate</h3><p>Showcase homes with high-quality photos.</p><p>Price: $30</p></div>
+    </div>
+  </section>
+
+  <section id="booking">
+    <h2>Book Your Photo Shoot</h2>
+    <form id="bookingForm">
+      <input type="text" name="name" placeholder="Full Name" required>
+      <input type="email" name="email" placeholder="Email Address" required>
+      <input type="tel" name="phone" placeholder="Phone Number" required>
+      <select name="service" required>
+        <option value="" disabled selected>Select a Service</option>
+        <option value="Family Photos">Family Photos</option>
+        <option value="Prom Photos">Prom Photos</option>
+        <option value="Graduation Photos">Graduation Photos</option>
+        <option value="Family Events">Family Events</option>
+        <option value="Parties">Parties</option>
+        <option value="Work Events">Work Events</option>
+        <option value="Real Estate">Real Estate</option>
+      </select>
+      <input type="date" name="date" id="datePicker" required>
+      <textarea name="notes" placeholder="Any special requests?"></textarea>
+      <button type="submit">Book Now</button>
+    </form>
+    <div class="confirmation" id="confirmationMessage">Your booking has been received! Check your email for confirmation.</div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 Oliver's Photography. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Store booked dates in localStorage to prevent double booking
+    const bookingForm = document.getElementById('bookingForm');
+    const confirmation = document.getElementById('confirmationMessage');
+
+    bookingForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      const formData = new FormData(bookingForm);
+      const name = formData.get('name');
+      const email = formData.get('email');
+      const phone = formData.get('phone');
+      const service = formData.get('service');
+      const date = formData.get('date');
+      const notes = formData.get('notes');
+
+      let bookedDates = JSON.parse(localStorage.getItem('bookedDates') || '{}');
+
+      if(bookedDates[date]){
+        alert("Sorry, this date is already booked. Please choose another date.");
+        return;
+      }
+
+      bookedDates[date] = { name, email, phone, service, notes };
+      localStorage.setItem('bookedDates', JSON.stringify(bookedDates));
+
+      confirmation.style.display = 'block';
+      bookingForm.reset();
+
+      // Send booking email using mailto (works in most browsers)
+      const subject = encodeURIComponent(`Booking Confirmation - ${service}`);
+      const body = encodeURIComponent(`Hello ${name},\n\nYour booking for "${service}" on ${date} has been received.\n\nNotes: ${notes}\n\nThank you for choosing Oliver's Photography!`);
+      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+    });
+  </script>
+
+</body>
+</html>
